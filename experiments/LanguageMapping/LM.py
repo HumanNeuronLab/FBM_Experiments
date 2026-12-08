@@ -25,9 +25,6 @@ ResponseTime=[2] # Official
 
 Timing=[BaseTime,CueTime,ResponseTime]
 now=datetime.now()
-# 10112026 LF start change16 R2-BIDS-timestamp
-acq_time = now.strftime('%Y-%m-%dT%H:%M:%S')
-# 10112026 LF end change16 R2-BIDS-timestamp
 timestamp = str(now.hour)+'h'+str(now.minute)+'m'+str(now.second)+'s'
 now="-".join([str(now.day),str(now.month),str(now.year)])
 
@@ -64,6 +61,9 @@ def onetrial(mywin,Stim,fix,Timing,FileName,TrialNumber,BlockNumber,isImage=Fals
     # 10112026 LF end change6 R2-Clock
     # 10112026 LF start change16 R2-BIDS-timestamp
     trial_tic = tic
+    # 08122026 LF start change17 R2-BIDS-timestamp
+    acq_time = datetime.now().strftime('%Y-%m-%dT%H:%M:%S')
+    # 08122026 LF end change17 R2-BIDS-timestamp
     # 10112026 LF end change16 R2-BIDS-timestamp
     event.clearEvents(eventType=None)
     # if isSound==True: Sound = sound.Sound(Stim) 

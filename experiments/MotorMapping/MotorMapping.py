@@ -6,9 +6,6 @@ See LICENSE file in the project root for full license information.
 """
 import os
 import time
-# 10112026 LF start change16 R2-BIDS-timestamp
-acq_time = time.strftime("%Y-%m-%dT%H:%M:%S")
-# 10112026 LF end change16 R2-BIDS-timestamp
 import numpy as np
 import serial
 from psychopy import visual, core, event, gui
@@ -58,6 +55,9 @@ def onetrial(win, fix_black, fix_green, rectangle, baseline_durations, stim_dura
     
     # 10112026 LF start change16 R2-BIDS-timestamp
     trial_tic = core.getTime()
+    # 08122026 LF start change17 R2-BIDS-timestamp
+    acq_time = time.strftime("%Y-%m-%dT%H:%M:%S")
+    # 08122026 LF end change17 R2-BIDS-timestamp
     # 10112026 LF end change16 R2-BIDS-timestamp
     # Baseline phase
     baseline_duration = np.random.choice(baseline_durations)

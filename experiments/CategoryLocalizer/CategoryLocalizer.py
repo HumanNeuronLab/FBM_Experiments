@@ -79,130 +79,140 @@ AudioStimRoot = first_existing_path(AUDIO_STIM_CANDIDATES, kind="dir")
 # =========================
 # GUI
 # =========================
-while True:
-    DlgInit = gui.Dlg(title="Category Localizer Initialisation")
-    DlgInit.addText("Subject Info", color="green")
-    DlgInit.addField("Subject ID:")
-    DlgInit.addText("Experiment Settings", color="red")
-    DlgInit.addField("Localizer modality: ", choices=["Visual", "Audio"])
-    DlgInit.addField("Volume (0-1): ", 1)
-    DlgInit.addField("PORT (COM): ", "COM3")
-    DlgInit.addField("Use serial triggers?: ", choices=["No", "Yes"])
-    DlgInit.addField("Choose screen: ", choices=[0, 1, 2])
-    DlgInit.addField("Display resolution: ", choices=[[1920, 1080], [1800, 800], [1280, 1024]])
-    DlgInit.show()
-    InitialData = DlgInit.data
+# 10112026 LF start change15 PAPER-2.4
+def initialize_experiment():
+    global SbjNumber, LocalizerModality, Volume, PortName, WithTriggers, choice_screen, disp_size, TASK_LABEL, BLOCK_NAME, INTRO_TEXT, CUE_TRIGGER, STIM_OFFSET_TRIGGER, REPEAT_MIN, REPEAT_MAX, CueTime, stim_list, bg_color, pd_flash, interval, Timing, FileName
+    Exp = True
+# 10112026 LF end change15 PAPER-2.4
+    while True:
+        DlgInit = gui.Dlg(title="Category Localizer Initialisation")
+        DlgInit.addText("Subject Info", color="green")
+        DlgInit.addField("Subject ID:")
+        DlgInit.addText("Experiment Settings", color="red")
+        DlgInit.addField("Localizer modality: ", choices=["Visual", "Audio"])
+        DlgInit.addField("Volume (0-1): ", 1)
+        DlgInit.addField("PORT (COM): ", "COM3")
+        DlgInit.addField("Use serial triggers?: ", choices=["No", "Yes"])
+        DlgInit.addField("Choose screen: ", choices=[0, 1, 2])
+        DlgInit.addField("Display resolution: ", choices=[[1920, 1080], [1800, 800], [1280, 1024]])
+        DlgInit.show()
+        InitialData = DlgInit.data
 
-    if not DlgInit.OK:
-        Exp = False
-        break
-
-    SbjNumber = InitialData[0]
-    LocalizerModality = InitialData[1]
-    Volume = InitialData[2]
-    PortName = InitialData[3]
-    WithTriggers = InitialData[4]
-    choice_screen = InitialData[5]
-    disp_size = InitialData[6]
-
-    if LocalizerModality == "Visual":
-        TASK_LABEL = "CategoryLocalizerVisual"
-        BLOCK_NAME = "CategoryLocalizerVisual"
-        INTRO_TEXT = (
-            "Category Localizer Visual:\n\n"
-            "Press SPACE BAR or numpad 4 when you see a repeating image.\n\n"
-            "Press q or numpad 9 to quit"
-        )
-        CUE_TRIGGER = bytes(bytearray([1]))
-        STIM_OFFSET_TRIGGER = bytes(bytearray([10]))
-
-        REPEAT_MIN = 5
-        REPEAT_MAX = 16
-        CueTime = [1]
-
-        if VisualStimRoot is None:
-            raise FileNotFoundError("Could not find the visual stimulus folder (CatLocalizer_images).")
-
-        ImageFiles_scrambled = os.path.join(VisualStimRoot, "scrambled*.png")
-        ImageFiles_word = os.path.join(VisualStimRoot, "word*.png")
-        ImageFiles_corridor = os.path.join(VisualStimRoot, "corridor*.png")
-        ImageFiles_child = os.path.join(VisualStimRoot, "child*.png")
-        ImageFiles_car = os.path.join(VisualStimRoot, "car*.png")
-        ImageFiles_body = os.path.join(VisualStimRoot, "body*.png")
-        ImageFiles_adult = os.path.join(VisualStimRoot, "adult*.png")
-        ImageFiles_number = os.path.join(VisualStimRoot, "number*.png")
-        ImageFiles_instrument = os.path.join(VisualStimRoot, "instrument*.png")
-
-        stim_list = []
-        stim_list.append(random.sample(glob.glob(ImageFiles_scrambled), k=30))
-        stim_list.append(random.sample(glob.glob(ImageFiles_word), k=30))
-        stim_list.append(random.sample(glob.glob(ImageFiles_corridor), k=30))
-        stim_list.append(random.sample(glob.glob(ImageFiles_child), k=30))
-        stim_list.append(random.sample(glob.glob(ImageFiles_car), k=30))
-        stim_list.append(random.sample(glob.glob(ImageFiles_body), k=30))
-        stim_list.append(random.sample(glob.glob(ImageFiles_adult), k=30))
-        stim_list.append(random.sample(glob.glob(ImageFiles_number), k=30))
-        stim_list.append(random.sample(glob.glob(ImageFiles_instrument), k=30))
-        stim_list = [item for sublist in stim_list for item in sublist]
-
-        bg_color = "gray"
-        pd_flash = 5
-        interval = 0.2
-
-    else:
-        TASK_LABEL = "CategoryLocalizerAudio"
-        BLOCK_NAME = "CategoryLocalizerAudio"
-        INTRO_TEXT = (
-            "Category Localizer Audio:\n\n"
-            "Press SPACE BAR or numpad 4 when you hear a repeating sound.\n\n"
-            "Press q or numpad 9 to quit"
-        )
-        CUE_TRIGGER = bytes(bytearray([2]))
-        STIM_OFFSET_TRIGGER = bytes(bytearray([10]))
-        REPEAT_MIN = 4
-        REPEAT_MAX = 14
-        CueTime = [2]
-
-        if AudioStimRoot is None:
-            raise FileNotFoundError("Could not find the audio stimulus folder (AudCatLoc_natsounds165).")
-
-        AudioFiles = os.path.join(AudioStimRoot, "wav", "*.wav")
-        new_audio_list = sorted(glob.glob(AudioFiles))
-        stim_list = random.sample(new_audio_list, k=len(new_audio_list))
-
-        bg_color = "white"
-        pd_flash = 10
-        interval = 0.1
-
-    Timing = [BaseTime[:], CueTime, ResponseTime]
-
-    FileName = f"sub-{SbjNumber}_task-{TASK_LABEL}_timestamp-{now}({timestamp})_events.tsv"
-    FileName = os.path.join(Respath, FileName)
-
-    print("¦...... Folder Used is: ", folder_path)
-    print("¦...... Results Folder: ", Respath)
-    print("¦...... Localizer modality: ", LocalizerModality)
-    print("¦............ Number of Stimuli: ", np.size(stim_list))
-
-    if os.path.isfile(FileName):
-        DlgFile = gui.wx.MessageDialog(
-            None,
-            "File exists. Do you want to continue and overwrite it (no), or define other parameters (yes)?",
-            style=gui.wx.YES | gui.wx.NO | gui.wx.ICON_QUESTION
-        )
-        Resp = DlgFile.ShowModal()
-        if Resp == 5103:
-            with open(FileName, "w") as FileData:
-                FileData.write("\n")
-                FileData.write("sub- : " + SbjNumber + "\n")
-                FileData.write("task- : " + TASK_LABEL + "\n")
-                FileData.write("onset\tduration\ttrial_type\tcategory\texemplar\tresponse_type\tresponse_time\n")
+        if not DlgInit.OK:
+            Exp = False
             break
-    else:
-        with open(FileName, "w") as FileData:
-            FileData.write("SubjectNumber : " + SbjNumber + "\n")
-            FileData.write("onset\tduration\ttrial_type\tcategory\texemplar\tresponse_type\tresponse_time\n")
-        break
+
+        SbjNumber = InitialData[0]
+        LocalizerModality = InitialData[1]
+        Volume = InitialData[2]
+        PortName = InitialData[3]
+        WithTriggers = InitialData[4]
+        choice_screen = InitialData[5]
+        disp_size = InitialData[6]
+
+        if LocalizerModality == "Visual":
+            TASK_LABEL = "CategoryLocalizerVisual"
+            BLOCK_NAME = "CategoryLocalizerVisual"
+            INTRO_TEXT = (
+                "Category Localizer Visual:\n\n"
+                "Press SPACE BAR or numpad 4 when you see a repeating image.\n\n"
+                "Press q or numpad 9 to quit"
+            )
+            CUE_TRIGGER = bytes(bytearray([1]))
+            STIM_OFFSET_TRIGGER = bytes(bytearray([10]))
+
+            REPEAT_MIN = 5
+            REPEAT_MAX = 16
+            CueTime = [1]
+
+            if VisualStimRoot is None:
+                raise FileNotFoundError("Could not find the visual stimulus folder (CatLocalizer_images).")
+
+            ImageFiles_scrambled = os.path.join(VisualStimRoot, "scrambled*.png")
+            ImageFiles_word = os.path.join(VisualStimRoot, "word*.png")
+            ImageFiles_corridor = os.path.join(VisualStimRoot, "corridor*.png")
+            ImageFiles_child = os.path.join(VisualStimRoot, "child*.png")
+            ImageFiles_car = os.path.join(VisualStimRoot, "car*.png")
+            ImageFiles_body = os.path.join(VisualStimRoot, "body*.png")
+            ImageFiles_adult = os.path.join(VisualStimRoot, "adult*.png")
+            ImageFiles_number = os.path.join(VisualStimRoot, "number*.png")
+            ImageFiles_instrument = os.path.join(VisualStimRoot, "instrument*.png")
+
+            stim_list = []
+            stim_list.append(random.sample(glob.glob(ImageFiles_scrambled), k=30))
+            stim_list.append(random.sample(glob.glob(ImageFiles_word), k=30))
+            stim_list.append(random.sample(glob.glob(ImageFiles_corridor), k=30))
+            stim_list.append(random.sample(glob.glob(ImageFiles_child), k=30))
+            stim_list.append(random.sample(glob.glob(ImageFiles_car), k=30))
+            stim_list.append(random.sample(glob.glob(ImageFiles_body), k=30))
+            stim_list.append(random.sample(glob.glob(ImageFiles_adult), k=30))
+            stim_list.append(random.sample(glob.glob(ImageFiles_number), k=30))
+            stim_list.append(random.sample(glob.glob(ImageFiles_instrument), k=30))
+            stim_list = [item for sublist in stim_list for item in sublist]
+
+            bg_color = "gray"
+            pd_flash = 5
+            interval = 0.2
+
+        else:
+            TASK_LABEL = "CategoryLocalizerAudio"
+            BLOCK_NAME = "CategoryLocalizerAudio"
+            INTRO_TEXT = (
+                "Category Localizer Audio:\n\n"
+                "Press SPACE BAR or numpad 4 when you hear a repeating sound.\n\n"
+                "Press q or numpad 9 to quit"
+            )
+            CUE_TRIGGER = bytes(bytearray([2]))
+            STIM_OFFSET_TRIGGER = bytes(bytearray([10]))
+            REPEAT_MIN = 4
+            REPEAT_MAX = 14
+            CueTime = [2]
+
+            if AudioStimRoot is None:
+                raise FileNotFoundError("Could not find the audio stimulus folder (AudCatLoc_natsounds165).")
+
+            AudioFiles = os.path.join(AudioStimRoot, "wav", "*.wav")
+            new_audio_list = sorted(glob.glob(AudioFiles))
+            stim_list = random.sample(new_audio_list, k=len(new_audio_list))
+
+            bg_color = "white"
+            pd_flash = 10
+            interval = 0.1
+
+        Timing = [BaseTime[:], CueTime, ResponseTime]
+
+        # 10112026 LF start change1 R2-BIDS-filename
+        # FileName = f"sub-{SbjNumber}_task-{TASK_LABEL}_timestamp-{now}({timestamp})_events.tsv"
+        run = 1
+        while os.path.isfile(os.path.join(Respath, f"sub-{SbjNumber}_task-{TASK_LABEL}_run-{run}_events.tsv")):
+            run = run + 1
+        FileName = f"sub-{SbjNumber}_task-{TASK_LABEL}_run-{run}_events.tsv"
+        # 10112026 LF end change1 R2-BIDS-filename
+        FileName = os.path.join(Respath, FileName)
+
+        print("¦...... Folder Used is: ", folder_path)
+        print("¦...... Results Folder: ", Respath)
+        print("¦...... Localizer modality: ", LocalizerModality)
+        print("¦............ Number of Stimuli: ", np.size(stim_list))
+
+        if os.path.isfile(FileName):
+            DlgFile = gui.wx.MessageDialog(
+                None,
+                "File exists. Do you want to continue and overwrite it (no), or define other parameters (yes)?",
+                style=gui.wx.YES | gui.wx.NO | gui.wx.ICON_QUESTION
+            )
+            Resp = DlgFile.ShowModal()
+            if Resp == 5103:
+                with open(FileName, "w") as FileData:
+                    FileData.write("onset\tduration\ttrial_type\tcategory\texemplar\tresponse_type\tresponse_time\ttrial_duration\tacq_time\n")
+                break
+        else:
+            with open(FileName, "w") as FileData:
+                FileData.write("onset\tduration\ttrial_type\tcategory\texemplar\tresponse_type\tresponse_time\ttrial_duration\tacq_time\n")
+            break
+    # 10112026 LF start change15 PAPER-2.4
+    return Exp
+    # 10112026 LF end change15 PAPER-2.4
 
 
 # =========================
@@ -265,7 +275,16 @@ def onetrial(
     start_tic=0,
 ):
     quitnow = False
-    tic = time.time()
+    # 10112026 LF start change6 R2-Clock
+    # tic = time.time()
+    tic = core.getTime()
+    # 10112026 LF end change6 R2-Clock
+    # 10112026 LF start change16 R2-BIDS-timestamp
+    trial_tic = tic
+    # 08122026 LF start change17 R2-BIDS-timestamp
+    acq_time = datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
+    # 08122026 LF end change17 R2-BIDS-timestamp
+    # 10112026 LF end change16 R2-BIDS-timestamp
 
     Stim1, StimName, StimNumber = parse_stim_info(Stim, modality)
 
@@ -279,14 +298,28 @@ def onetrial(
     if WithTriggers == "Yes":
         mywin.callOnFlip(port.write, STIM_OFFSET_TRIGGER)
     mywin.flip()
-    el1 = time.time() - tic
+    # 10112026 LF start change6 R2-Clock
+    # el1 = time.time() - tic
+    el1 = core.getTime() - tic
+    # 10112026 LF end change6 R2-Clock
     if BaseTime - el1 > 0:
         core.wait(BaseTime - el1)
-    print("¦--- Baseline (fix) duration: " + str(time.time() - tic)[0:7] + "   right: " + str(BaseTime))
+    # 10112026 LF start change6 R2-Clock
+    # print("¦--- Baseline (fix) duration: " + str(time.time() - tic)[0:7] + "   right: " + str(BaseTime))
+    print("¦--- Baseline (fix) duration: " + str(core.getTime() - tic)[0:7] + "   right: " + str(BaseTime))
+    # 10112026 LF end change6 R2-Clock
 
     # 2) CUE
-    tic = time.time()
+    # 10112026 LF start change6 R2-Clock
+    # tic = time.time()
+    tic = core.getTime()
+    # 10112026 LF end change6 R2-Clock
     onset_tic = tic - start_tic
+
+    # 10112026 LF start change7 SUPPORT-change5
+    # only count key presses made after this stimulus appears
+    event.clearEvents(eventType="keyboard")
+    # 10112026 LF end change7 SUPPORT-change5
 
     if modality == "Visual":
         StimVisual = visual.SimpleImageStim(win=mywin, image=Stim)
@@ -317,29 +350,47 @@ def onetrial(
     ValidTrial = 0
 
     if isRepeatStim:
-        timeOfRepeat = time.time()
+        # 10112026 LF start change6 R2-Clock
+        # timeOfRepeat = time.time()
+        timeOfRepeat = core.getTime()
+        # 10112026 LF end change6 R2-Clock
         if WithTriggers == "Yes":
             port.write(bytes(bytearray([11])))
     else:
         timeOfRepeat = 0
 
-    el2 = time.time() - tic
+    # 10112026 LF start change6 R2-Clock
+    # el2 = time.time() - tic
+    el2 = core.getTime() - tic
+    # 10112026 LF end change6 R2-Clock
     if CueTime - el2 > 0:
         core.wait(CueTime - el2)
 
-    duration = time.time() - tic
+    # 10112026 LF start change6 R2-Clock
+    # duration = time.time() - tic
+    duration = core.getTime() - tic
+    # 10112026 LF end change6 R2-Clock
     print("¦--- Cue duration: " + str(duration)[0:7] + "   right: " + str(CueTime))
 
     # 3) RESPONSE
-    tic = time.time()
+    # 10112026 LF start change6 R2-Clock
+    # tic = time.time()
+    tic = core.getTime()
+    # 10112026 LF end change6 R2-Clock
     fix.draw()
     mywin.flip()
 
     if len(event.getKeys(keyList=["q"])) > 0 or len(event.getKeys(keyList=["num_9"])) > 0:
         quitnow = True
 
-    if len(event.getKeys(keyList=["space"])) > 0 or len(event.getKeys(keyList=["num_4"])) > 0:
-        ReactionTime = time.time()
+    # 10112026 LF start change5 R2-BIDS-responsetime
+    # response_time relative to stimulus onset (before: absolute clock time, seconds since 1970)
+    # if len(event.getKeys(keyList=["space"])) > 0 or len(event.getKeys(keyList=["num_4"])) > 0:
+    #     ReactionTime = time.time()
+    Keys = event.getKeys(keyList=["space", "num_4"], timeStamped=True)
+    if len(Keys) > 0:
+        ReactionTime = Keys[0][1] - (start_tic + onset_tic)
+    # 10112026 LF end change5 R2-BIDS-responsetime
 
     if (ReactionTime == 0 and timeOfRepeat == 0) or (ReactionTime != 0 and timeOfRepeat != 0):
         ValidTrial = 1
@@ -361,6 +412,10 @@ def onetrial(
             StimNumber,
             response_type,
             str(Resp[1]),
+            # 10112026 LF start change16 R2-BIDS-timestamp
+            str(core.getTime() - trial_tic)[0:7],
+            acq_time,
+            # 10112026 LF end change16 R2-BIDS-timestamp
         ]
         txt = [str(t) for t in txt]
         FileData.write("\t".join(txt))
@@ -372,7 +427,11 @@ def onetrial(
 # =========================
 # START THE EXPERIMENT
 # =========================
-if Exp:
+# 10112026 LF start change15 PAPER-2.4
+# if Exp:
+def run_experiment():
+    global port
+# 10112026 LF end change15 PAPER-2.4
     if WithTriggers == "Yes":
         port = serial.Serial(PortName, 9600, timeout=5)
 
@@ -428,10 +487,16 @@ if Exp:
 
     stim_list_run, repeatIndex = build_repeat_sequence(stim_list, REPEAT_MIN, REPEAT_MAX)
 
-    onset = time.time()
+    # 10112026 LF start change6 R2-Clock
+    # onset = time.time()
+    onset = core.getTime()
+    # 10112026 LF end change6 R2-Clock
     timeOfRepeat = 0
     ReactTime = 0
-    start_tic = time.time()
+    # 10112026 LF start change6 R2-Clock
+    # start_tic = time.time()
+    start_tic = core.getTime()
+    # 10112026 LF end change6 R2-Clock
 
     for i, s in enumerate(stim_list_run):
         if Exit or len(event.getKeys(keyList=["q"])) > 0 or len(event.getKeys(keyList=["num_9"])) > 0:
@@ -473,3 +538,11 @@ if Exp:
 
     mywin.close()
     core.quit()
+
+
+# 10112026 LF start change15 PAPER-2.4
+if __name__ == "__main__":
+    Exp = initialize_experiment()
+    if Exp:
+        run_experiment()
+# 10112026 LF end change15 PAPER-2.4
