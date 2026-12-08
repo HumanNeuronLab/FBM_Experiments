@@ -6,6 +6,9 @@ See LICENSE file in the project root for full license information.
 """
 import os
 import time
+# 10112026 LF start change16 R2-BIDS-timestamp
+acq_time = time.strftime("%Y-%m-%dT%H:%M:%S")
+# 10112026 LF end change16 R2-BIDS-timestamp
 import numpy as np
 import serial
 from psychopy import visual, core, event, gui
@@ -46,10 +49,16 @@ def write_to_file(file_name, data):
         file.write("\t".join(map(str, data)) + "\n")
 
 # Run a single trial
-def run_trial(win, fix_black, fix_green, rectangle, baseline_durations, stim_durations, trial_number, block_name, file_name, serial_port):
+# 10112026 LF start change4 R2-BIDS-support change15 PAPER-2.4
+# def run_trial(win, fix_black, fix_green, rectangle, baseline_durations, stim_durations, trial_number, block_name, file_name, serial_port):
+def onetrial(win, fix_black, fix_green, rectangle, baseline_durations, stim_durations, trial_number, block_name, file_name, serial_port, start_tic=0):
+# 10112026 LF end change4 R2-BIDS-support change15 PAPER-2.4
 
     if 'q' in event.getKeys(): core.quit()
     
+    # 10112026 LF start change16 R2-BIDS-timestamp
+    trial_tic = core.getTime()
+    # 10112026 LF end change16 R2-BIDS-timestamp
     # Baseline phase
     baseline_duration = np.random.choice(baseline_durations)
     fix_black.draw()
@@ -66,16 +75,28 @@ def run_trial(win, fix_black, fix_green, rectangle, baseline_durations, stim_dur
     rectangle.draw()  # Draw the black circle in the top-left corner
     win.callOnFlip(serial_port.write, bytes(bytearray([7]))) if serial_port else None
     win.flip()
+    # 10112026 LF start change4 R2-BIDS-support
+    onset = core.getTime() - start_tic
+    # 10112026 LF end change4 R2-BIDS-support
     core.wait(stim_duration)
 
     # Record trial data
-    trial_data = [block_name, trial_number, baseline_duration, stim_duration]
+    # 10112026 LF start change4 R2-BIDS-support change16 R2-BIDS-timestamp
+    # trial_data = [block_name, trial_number, baseline_duration, stim_duration]
+    trial_data = [onset, stim_duration, block_name, trial_number, baseline_duration, core.getTime() - trial_tic, acq_time]
+    # 10112026 LF end change4 R2-BIDS-support change16 R2-BIDS-timestamp
     write_to_file(file_name, trial_data)
 
 # Run the motor mapping experiment
-def run_motor_mapping(serial_port, experiment_settings):
+# 10112026 LF start change15 PAPER-2.4
+# def run_motor_mapping(serial_port, experiment_settings):
+def run_experiment(serial_port, experiment_settings):
+# 10112026 LF end change15 PAPER-2.4
     # Initialize display window
-    win_size=[1920, 1080]
+    # 10112026 LF start change12 PAPER-2.4
+    # win_size=[1920, 1080]
+    win_size = display_settings["Resolution"]
+    # 10112026 LF end change12 PAPER-2.4
     win = visual.Window(size=win_size, color="white", units="pix", fullscr=True, screen=display_settings["Screen"])  # Full screen mode
     fix_black = visual.TextStim(win, text="+", color="black", height=50)
     fix_green = visual.TextStim(win, text="+", color="green", height=50)
@@ -106,11 +127,21 @@ def run_motor_mapping(serial_port, experiment_settings):
     timestamp = time.strftime("%Y%m%d-%H%M%S")
 
     subject_id = subject_info["Subject ID"]
-    file_name = str(RESULTS_DIR / f"sub-{subject_id}_task-motormapping_datetime-{timestamp}.tsv")
+    # 10112026 LF start change1 R2-BIDS-filename
+    # file_name = str(RESULTS_DIR / f"sub-{subject_id}_task-motormapping_datetime-{timestamp}.tsv")
+    run = 1
+    while (RESULTS_DIR / f"sub-{subject_id}_task-motormapping_run-{run}_events.tsv").is_file():
+        run = run + 1
+    file_name = str(RESULTS_DIR / f"sub-{subject_id}_task-motormapping_run-{run}_events.tsv")
+    # 10112026 LF end change1 R2-BIDS-filename
+
 
 
     with open(file_name, "w") as file:
-        file.write("Block\tTrial\tBaselineDuration\tStimuliDuration\n")
+        # 10112026 LF start change4 R2-BIDS-support change16 R2-BIDS-timestamp
+        # file.write("Block\tTrial\tBaselineDuration\tStimuliDuration\n")
+        file.write("onset\tduration\ttrial_type\ttrial\tbaseline_duration\ttrial_duration\tacq_time\n")
+        # 10112026 LF end change4 R2-BIDS-support change16 R2-BIDS-timestamp
     
     # Experiment Introduction
     intro_text = f"Welcome to the Motor Mapping Experiment\n\n"
@@ -131,6 +162,10 @@ def run_motor_mapping(serial_port, experiment_settings):
         if 'space' in keys: waiting = False
         if 'q' in keys: core.quit()
         core.wait(0.01)
+
+    # 10112026 LF start change4 R2-BIDS-support
+    start_tic = core.getTime()
+    # 10112026 LF end change4 R2-BIDS-support
 
     # Run experiment blocks
     for block_name, baseline_durations, stim_durations in blocks:
@@ -154,7 +189,10 @@ def run_motor_mapping(serial_port, experiment_settings):
         # Run trials for the block based on the number of trials provided in experiment_settings
         num_trials = experiment_settings.get(block_name, {}).get("Number of Trials")
         for trial_number in range(1, num_trials + 1):  # Variable number of trials per block
-            run_trial(win, fix_black, fix_green, rectangle, baseline_durations, stim_durations, trial_number, block_name, file_name, serial_port)
+            # 10112026 LF start change4 R2-BIDS-support change15 PAPER-2.4
+            # run_trial(win, fix_black, fix_green, rectangle, baseline_durations, stim_durations, trial_number, block_name, file_name, serial_port)
+            onetrial(win, fix_black, fix_green, rectangle, baseline_durations, stim_durations, trial_number, block_name, file_name, serial_port, start_tic)
+            # 10112026 LF end change4 R2-BIDS-support change15 PAPER-2.4
 
     # End of experiment
     goodbye_message = visual.TextStim(win, text="Thank you for participating! \nFile name: \n"+file_name, color="black", height=40)
@@ -175,11 +213,17 @@ def initialize_serial(portname='0'):
         return None
 
 # GUI initialization
-def initialize_gui():
+# 10112026 LF start change15 PAPER-2.4
+# def initialize_gui():
+def initialize_experiment():
+# 10112026 LF end change15 PAPER-2.4
     dialog = gui.Dlg(title="Motor Mapping Experiment Initialization")
     dialog.addText("Subject Information", color="blue")
     dialog.addField("Subject ID:", 'Test')
-    dialog.addField("Trigger Type:", choices=["Photodiode", "Serial", "Parallel"])
+    # 10112026 LF start change12 PAPER-parallel
+    # dialog.addField("Trigger Type:", choices=["Photodiode", "Serial", "Parallel"])
+    dialog.addField("Trigger Type:", choices=["Photodiode", "Serial"])
+    # 10112026 LF end change12 PAPER-parallel
     dialog.addField("Choose serial port (if applicable):", 'COM?')
     
     dialog.addText("Choose experiments to run:", color="green")
@@ -226,7 +270,10 @@ def initialize_gui():
 if __name__ == "__main__":
 
 
-    subject_info, experiment_settings, display_settings = initialize_gui()
+    # 10112026 LF start change15 PAPER-2.4
+    # subject_info, experiment_settings, display_settings = initialize_gui()
+    subject_info, experiment_settings, display_settings = initialize_experiment()
+    # 10112026 LF end change15 PAPER-2.4
     
     if not subject_info:
         core.quit()
@@ -241,7 +288,10 @@ if __name__ == "__main__":
         core.quit()
 
     # Run the motor mapping experiment
-    run_motor_mapping(serial_port, experiment_settings)
+    # 10112026 LF start change15 PAPER-2.4
+    # run_motor_mapping(serial_port, experiment_settings)
+    run_experiment(serial_port, experiment_settings)
+    # 10112026 LF end change15 PAPER-2.4
 
     # Close the serial connection after the experiment
     if serial_port:

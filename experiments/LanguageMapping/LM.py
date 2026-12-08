@@ -25,6 +25,9 @@ ResponseTime=[2] # Official
 
 Timing=[BaseTime,CueTime,ResponseTime]
 now=datetime.now()
+# 10112026 LF start change16 R2-BIDS-timestamp
+acq_time = now.strftime('%Y-%m-%dT%H:%M:%S')
+# 10112026 LF end change16 R2-BIDS-timestamp
 timestamp = str(now.hour)+'h'+str(now.minute)+'m'+str(now.second)+'s'
 now="-".join([str(now.day),str(now.month),str(now.year)])
 
@@ -55,7 +58,13 @@ def onetrial(mywin,Stim,fix,Timing,FileName,TrialNumber,BlockNumber,isImage=Fals
     # Exit=onetrial(mywin,s,fix,Timing,FileName,n+1)
 
     quitnow=False
-    tic=time.time()
+    # 10112026 LF start change6 R2-Clock
+    # tic=time.time()
+    tic=core.getTime()
+    # 10112026 LF end change6 R2-Clock
+    # 10112026 LF start change16 R2-BIDS-timestamp
+    trial_tic = tic
+    # 10112026 LF end change16 R2-BIDS-timestamp
     event.clearEvents(eventType=None)
     # if isSound==True: Sound = sound.Sound(Stim) 
     if isSound==True: Sound = sound_cache[Stim]    
@@ -77,12 +86,21 @@ def onetrial(mywin,Stim,fix,Timing,FileName,TrialNumber,BlockNumber,isImage=Fals
     # circle_gray.draw()
     fix.draw()
     mywin.flip()
-    el1=time.time()-tic
+    # 10112026 LF start change6 R2-Clock
+    # el1=time.time()-tic
+    el1=core.getTime()-tic
+    # 10112026 LF end change6 R2-Clock
     core.wait(BaseTime-el1)
-    print('¦--- Baseline (fix) duration: '+ str(time.time()-tic)[0:7] + '   right: '+ str(BaseTime))
+    # 10112026 LF start change6 R2-Clock
+    # print('¦--- Baseline (fix) duration: '+ str(time.time()-tic)[0:7] + '   right: '+ str(BaseTime))
+    print('¦--- Baseline (fix) duration: '+ str(core.getTime()-tic)[0:7] + '   right: '+ str(BaseTime))
+    # 10112026 LF end change6 R2-Clock
 
     ## 2: CUE
-    tic=time.time()
+    # 10112026 LF start change6 R2-Clock
+    # tic=time.time()
+    tic=core.getTime()
+    # 10112026 LF end change6 R2-Clock
     onset_tic = tic - start_tic
     mywin.frameIntervals = []
     mywin.recordFrameIntervals = True
@@ -121,14 +139,23 @@ def onetrial(mywin,Stim,fix,Timing,FileName,TrialNumber,BlockNumber,isImage=Fals
         mywin.flip()
         CueTime =Sound.getDuration()
         core.wait(Sound.getDuration())  
-    el2=time.time()-tic
+    # 10112026 LF start change6 R2-Clock
+    # el2=time.time()-tic
+    el2=core.getTime()-tic
+    # 10112026 LF end change6 R2-Clock
     core.wait(CueTime-el2)
-    duration = time.time()-tic
+    # 10112026 LF start change6 R2-Clock
+    # duration = time.time()-tic
+    duration = core.getTime()-tic
+    # 10112026 LF end change6 R2-Clock
     mywin.recordFrameIntervals = False
     print('¦--- Cue (stim) duration:    '+  str(duration)[0:7]+ '   right: '+ str(CueTime))
 
     ## 3: RESPONSE
-    tic=time.time()
+    # 10112026 LF start change6 R2-Clock
+    # tic=time.time()
+    tic=core.getTime()
+    # 10112026 LF end change6 R2-Clock
     ResponseText=visual.TextStim(win=mywin,text="",color='black',height=40)
     ResponseText.setText(text='?')
     ResponseText.draw()
@@ -140,20 +167,34 @@ def onetrial(mywin,Stim,fix,Timing,FileName,TrialNumber,BlockNumber,isImage=Fals
     
     while True:
         if len(event.getKeys(keyList='space'))>0 or len(event.getKeys(keyList='num_4'))>0 or len(event.getKeys(keyList='103'))>0: #CORRECT
-            [trial_type,response_type,ReactionTime,duration,ValidTrial]=['go',"correct",time.time()-tic,time.time(),1]
+            # 10112026 LF start change6 R2-Clock change10 PAPER-2.4
+            # [trial_type,response_type,ReactionTime,duration,ValidTrial]=['go',"correct",time.time()-tic,time.time(),1]
+            [trial_type,response_type,ReactionTime,ValidTrial]=['go',"correct",core.getTime()-tic,1]
+            # 10112026 LF end change6 R2-Clock change10 PAPER-2.4
             break        
         if len(event.getKeys(keyList='x'))>0 or len(event.getKeys(keyList='num_6'))>0: #WRONG ANSWER
-            [trial_type,response_type,ReactionTime,duration,ValidTrial]=['go',"wrong",time.time()-tic,time.time(),0]
+            # 10112026 LF start change6 R2-Clock change10 PAPER-2.4
+            # [trial_type,response_type,ReactionTime,duration,ValidTrial]=['go',"wrong",time.time()-tic,time.time(),0]
+            [trial_type,response_type,ReactionTime,ValidTrial]=['go',"wrong",core.getTime()-tic,0]
+            # 10112026 LF end change6 R2-Clock change10 PAPER-2.4
             break
         if len(event.getKeys(keyList='n'))>0 or len(event.getKeys(keyList='num_8'))>0: #NEXT BLOCK
-            [trial_type,response_type,ReactionTime,duration,ValidTrial,quitnow] = ["go","wrong", 0,0, 0,True]
+            # 10112026 LF start change10 PAPER-2.4
+            # [trial_type,response_type,ReactionTime,duration,ValidTrial,quitnow] = ["go","wrong", 0,0, 0,True]
+            [trial_type,response_type,ReactionTime,ValidTrial,quitnow] = ["go","wrong", 0, 0,True]
+            # 10112026 LF end change10 PAPER-2.4
             break
         if len(event.getKeys(keyList='q'))>0 or len(event.getKeys(keyList='num_9'))>0: #QUIT EXPERIMENT
-            [trial_type,response_type,ReactionTime,duration,ValidTrial,Exp,quitnow] = ["go","wrong",0,0,0 ,False,True]
+            # 10112026 LF start change10 PAPER-2.4
+            # [trial_type,response_type,ReactionTime,duration,ValidTrial,Exp,quitnow] = ["go","wrong",0,0,0 ,False,True]
+            [trial_type,response_type,ReactionTime,ValidTrial,Exp,quitnow] = ["go","wrong",0,0 ,False,True]
+            # 10112026 LF end change10 PAPER-2.4
             break
-        
-        duration = time.time()-tic
-        ReactionTime = time.time()
+
+        # 10112026 LF start change10 PAPER-2.4
+        # duration = time.time()-tic
+        # ReactionTime = time.time()
+        # 10112026 LF end change10 PAPER-2.4
 
     Resp=[ValidTrial,ReactionTime]
     print('¦----- ReactionTime: '+str(ReactionTime)[0:7])
@@ -161,7 +202,10 @@ def onetrial(mywin,Stim,fix,Timing,FileName,TrialNumber,BlockNumber,isImage=Fals
     with open(FileName,"a") as FileData:
         ####################change on#####################################
         # 'onset,duration,trial_type,category,exemplar,response_type,response_time'
-        txt=[str(onset_tic)[0:10],str(duration)[0:7],trial_type,BlockName,StimNumber,response_type,str(Resp[1])]
+        # 10112026 LF start change16 R2-BIDS-timestamp
+        # txt=[str(onset_tic)[0:10],str(duration)[0:7],trial_type,BlockName,StimNumber,response_type,str(Resp[1])]
+        txt=[str(onset_tic)[0:10],str(duration)[0:7],trial_type,BlockName,StimNumber,response_type,str(Resp[1]),str(core.getTime()-trial_tic)[0:7],acq_time]
+        # 10112026 LF end change16 R2-BIDS-timestamp
         # CategoryLocalizer,63,word,1664293981.9973466,0,0
         # txt=[str(BlockName),StimNumber,StimName,str(timeOfRepeat),str(Resp[0]),str(Resp[1])]
         #####################change off ####################################
@@ -171,57 +215,85 @@ def onetrial(mywin,Stim,fix,Timing,FileName,TrialNumber,BlockNumber,isImage=Fals
     return quitnow
 
 
-while True:
-    DlgInit = gui.Dlg(title="Functional Brain Mapping Initialisation")    
-    DlgInit.addText("Subject Info", color="Green")
-    DlgInit.addField("Subject ID:")
-    DlgInit.addText("Experiment Settings", color="red")
-    DlgInit.addField("Volume (0-1): ",1)
-    DlgInit.addField("PORT (COMX): ",'COM3')
-    DlgInit.addField("Use serial triggers?: ",choices= ["No","Yes"])
-    DlgInit.addField("Choose language: ",choices= choose_language)
-    DlgInit.addField("Choose screen: ",choices= [0,1,2])
-    DlgInit.addField("Display resolution: ",choices= [[1920,1080],[1800,800],[1280,1024]])
-    DlgInit.show()
-    InitialData = DlgInit.data
-    if DlgInit.OK: # InitialData==['', '', 'M', 'R', 1,'COM9','No']:# Cancel if press
-        SbjNumber = InitialData[0]
-        Volume = InitialData[1]
-        PortName = InitialData[2]
-        WithTriggers = InitialData[3]
-        Selected_language = InitialData[4]
-        # Selected_experiment = InitialData[5]
-        choice_screen = InitialData[5]
-        FileName='sub-'+SbjNumber+'_task-LanguageMapping_datetime-'+ now +'('+timestamp+')_language-'+Selected_language+'_events.tsv'
-        print(FileName)
-        FileName=os.path.join(Respath,FileName)
-        disp_size = InitialData[6]
-        if os.path.isfile(FileName):
-            DlgFile = gui.wx.MessageDialog(None,"File exist. Do you want to continue or define other parameters(yes) or overwrite file(no)",style=gui.wx.YES|gui.wx.NO|gui.wx.ICON_QUESTION)
-            Resp = DlgFile.ShowModal()
+# 10112026 LF start change15 PAPER-2.4
+def initialize_experiment():
+    global SbjNumber, Volume, PortName, WithTriggers, Selected_language, choice_screen, disp_size, FileName
+    Exp = True
+# 10112026 LF end change15 PAPER-2.4
+    while True:
+        DlgInit = gui.Dlg(title="Functional Brain Mapping Initialisation")    
+        DlgInit.addText("Subject Info", color="Green")
+        DlgInit.addField("Subject ID:")
+        DlgInit.addText("Experiment Settings", color="red")
+        DlgInit.addField("Volume (0-1): ",1)
+        DlgInit.addField("PORT (COMX): ",'COM3')
+        DlgInit.addField("Use serial triggers?: ",choices= ["No","Yes"])
+        DlgInit.addField("Choose language: ",choices= choose_language)
+        DlgInit.addField("Choose screen: ",choices= [0,1,2])
+        DlgInit.addField("Display resolution: ",choices= [[1920,1080],[1800,800],[1280,1024]])
+        DlgInit.show()
+        InitialData = DlgInit.data
+        if DlgInit.OK: # InitialData==['', '', 'M', 'R', 1,'COM9','No']:# Cancel if press
+            SbjNumber = InitialData[0]
+            Volume = InitialData[1]
+            PortName = InitialData[2]
+            WithTriggers = InitialData[3]
+            Selected_language = InitialData[4]
+            # Selected_experiment = InitialData[5]
+            choice_screen = InitialData[5]
+            # 10112026 LF start change1 R2-BIDS-filename
+            # FileName='sub-'+SbjNumber+'_task-LanguageMapping_datetime-'+ now +'('+timestamp+')_language-'+Selected_language+'_events.tsv'
+            run = 1
+            while os.path.isfile(os.path.join(Respath,'sub-'+SbjNumber+'_task-LanguageMapping'+Selected_language+'_run-'+str(run)+'_events.tsv')):
+                run = run + 1
+            FileName='sub-'+SbjNumber+'_task-LanguageMapping'+Selected_language+'_run-'+str(run)+'_events.tsv'
+            # 10112026 LF end change1 R2-BIDS-filename
+            print(FileName)
+            FileName=os.path.join(Respath,FileName)
+            disp_size = InitialData[6]
+            if os.path.isfile(FileName):
+                DlgFile = gui.wx.MessageDialog(None,"File exist. Do you want to continue or define other parameters(yes) or overwrite file(no)",style=gui.wx.YES|gui.wx.NO|gui.wx.ICON_QUESTION)
+                Resp = DlgFile.ShowModal()
 
-            if Resp == gui.wx.ID_YES:
-                # continue
-                pass
-            elif Resp == gui.wx.ID_NO:
-                # overwrite
-                with open(FileName, 'w') as FileData:
-                    FileData.write('SubjectNumber : ' + SbjNumber + '\n')
-                    FileData.write('onset\tduration\ttrial_type\tcategory\texemplar\tresponse_type\tresponse_time\n')
+                if Resp == gui.wx.ID_YES:
+                    # continue
+                    pass
+                elif Resp == gui.wx.ID_NO:
+                    # overwrite
+                    with open(FileName, 'w') as FileData:
+                        # 10112026 LF start change3 R2-BIDS-support
+                        # FileData.write('SubjectNumber : ' + SbjNumber + '\n')
+                        # 10112026 LF end change3 R2-BIDS-support
+                        # 10112026 LF start change16 R2-BIDS-timestamp
+                        # FileData.write('onset\tduration\ttrial_type\tcategory\texemplar\tresponse_type\tresponse_time\n')
+                        FileData.write('onset\tduration\ttrial_type\tcategory\texemplar\tresponse_type\tresponse_time\ttrial_duration\tacq_time\n')
+                        # 10112026 LF end change16 R2-BIDS-timestamp
+            else:
+                with open(FileName,'w') as FileData:
+                    # 10112026 LF start change3 R2-BIDS-support
+                    # FileData.write('SubjectNumber : '+SbjNumber+'\n')
+                    # 10112026 LF end change3 R2-BIDS-support
+                    ######################change on #################################
+                    # 10112026 LF start change16 R2-BIDS-timestamp
+                    # FileData.write('onset\tduration\ttrial_type\tcategory\texemplar\tresponse_type\tresponse_time')
+                    FileData.write('onset\tduration\ttrial_type\tcategory\texemplar\tresponse_type\tresponse_time\ttrial_duration\tacq_time')
+                    # 10112026 LF end change16 R2-BIDS-timestamp
+                    ######################change off#################################
+                    FileData.write('\n')
+                break
         else:
-            with open(FileName,'w') as FileData:
-                FileData.write('SubjectNumber : '+SbjNumber+'\n')
-                ######################change on #################################
-                FileData.write('onset\tduration\ttrial_type\tcategory\texemplar\tresponse_type\tresponse_time')
-                ######################change off#################################
-                FileData.write('\n')
+            Exp=False
             break
-    else:
-        Exp=False
-        break
+    # 10112026 LF start change15 PAPER-2.4
+    return Exp
+    # 10112026 LF end change15 PAPER-2.4
 
 # START THE EXPERIMENT
-if Exp:
+# 10112026 LF start change15 PAPER-2.4
+# if Exp:
+def run_experiment():
+    global port, rectangle, image_cache, sound_cache, text_cache, start_tic
+# 10112026 LF end change15 PAPER-2.4
 
     # Add file paths
     SoundFile= os.path.join(folder_path,'auditory_naming_'+Selected_language,'*.wav')
@@ -318,8 +390,12 @@ if Exp:
         if len(event.getKeys(keyList='q'))>0 or len(event.getKeys(keyList='num_9'))>0:
             exit()
 
-    start_tic = time.time()
-    onset = time.time()
+    # 10112026 LF start change6 R2-Clock
+    # start_tic = time.time()
+    # onset = time.time()
+    start_tic = core.getTime()
+    onset = core.getTime()
+    # 10112026 LF end change6 R2-Clock
     timeOfRepeat = 0
     ReactTime = 0
 
@@ -497,3 +573,11 @@ if Exp:
             break
         if len(event.getKeys(keyList='q'))>0 or len(event.getKeys(keyList='num_9'))>0:
             exit()
+
+
+# 10112026 LF start change15 PAPER-2.4
+if __name__ == "__main__":
+    Exp = initialize_experiment()
+    if Exp:
+        run_experiment()
+# 10112026 LF end change15 PAPER-2.4
