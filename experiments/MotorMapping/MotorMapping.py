@@ -1,7 +1,9 @@
 """
-MIT License
+GNU General Public License v3.0
 
 Copyright (c) 2026 Lora Fanda
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License, version 3.
 See LICENSE file in the project root for full license information.
 """
 import os
