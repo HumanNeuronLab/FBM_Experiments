@@ -27,7 +27,7 @@ def get_base_dir() -> Path:
     return Path(__file__).resolve().parent
 
 BASE_DIR = get_base_dir()
-RESULTS_DIR = BASE_DIR / "Results"
+RESULTS_DIR = (Path(sys.executable).parent if getattr(sys, "frozen", False) else BASE_DIR) / "Results"
 IMAGES_DIR  = BASE_DIR / "images"
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -55,13 +55,9 @@ def onetrial(win, fix_black, fix_green, rectangle, baseline_durations, stim_dura
 
     if 'q' in event.getKeys(): core.quit()
     
-    # 10112026 LF start change16 R2-BIDS-timestamp
     trial_tic = core.getTime()
-    # 08122026 LF start change17 R2-BIDS-timestamp
     acq_time = time.strftime("%Y-%m-%dT%H:%M:%S")
-    # 08122026 LF end change17 R2-BIDS-timestamp
-    # 10112026 LF end change16 R2-BIDS-timestamp
-    # Baseline phase
+
     baseline_duration = np.random.choice(baseline_durations)
     fix_black.draw()
     win.callOnFlip(serial_port.write, bytes(bytearray([7]))) if serial_port else None
