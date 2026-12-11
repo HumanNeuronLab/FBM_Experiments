@@ -103,7 +103,9 @@ def onetrial(mywin,Stim,fix,Timing,FileName,TrialNumber,BlockNumber,isImage=Fals
     # tic=time.time()
     tic=core.getTime()
     # 10112026 LF end change6 R2-Clock
-    onset_tic = tic - start_tic
+    # 11122026 LF start change21 R2-Clock
+    # onset_tic = tic - start_tic
+    # 11122026 LF end change21 R2-Clock
     mywin.frameIntervals = []
     mywin.recordFrameIntervals = True
     if isImage: # if image
@@ -112,7 +114,10 @@ def onetrial(mywin,Stim,fix,Timing,FileName,TrialNumber,BlockNumber,isImage=Fals
         StimVisual.draw()
         rectangle.draw()
         mywin.callOnFlip(port.write, bytes(bytearray([1]))) if WithTriggers == 'Yes' else None
-        mywin.flip()
+        # 11122026 LF start change21 R2-Clock
+        # mywin.flip()
+        onset_flip = mywin.flip()
+        # 11122026 LF end change21 R2-Clock
         core.wait(1)
 
     elif isText:
@@ -122,7 +127,10 @@ def onetrial(mywin,Stim,fix,Timing,FileName,TrialNumber,BlockNumber,isImage=Fals
         StimVisual.draw()
         rectangle.draw()
         mywin.callOnFlip(port.write, bytes(bytearray([3]))) if WithTriggers == 'Yes' else None
-        mywin.flip()
+        # 11122026 LF start change21 R2-Clock
+        # mywin.flip()
+        onset_flip = mywin.flip()
+        # 11122026 LF end change21 R2-Clock
         if Selected_language=="GER":
             CueTime=5.5
             core.wait(5.5)
@@ -138,9 +146,15 @@ def onetrial(mywin,Stim,fix,Timing,FileName,TrialNumber,BlockNumber,isImage=Fals
         mywin.callOnFlip(port.write, bytes(bytearray([2]))) if WithTriggers == 'Yes' else None
         next_flip = mywin.getFutureFlipTime(clock='ptb')
         Sound.play(when=next_flip)        
-        mywin.flip()
+        # 11122026 LF start change21 R2-Clock
+        # mywin.flip()
+        onset_flip = mywin.flip()
+        # 11122026 LF end change21 R2-Clock
         CueTime =Sound.getDuration()
         core.wait(Sound.getDuration())  
+    # 11122026 LF start change21 R2-Clock
+    onset_tic = onset_flip - start_tic
+    # 11122026 LF end change21 R2-Clock
     # 10112026 LF start change6 R2-Clock
     # el2=time.time()-tic
     el2=core.getTime()-tic
@@ -162,7 +176,10 @@ def onetrial(mywin,Stim,fix,Timing,FileName,TrialNumber,BlockNumber,isImage=Fals
     ResponseText.setText(text='?')
     ResponseText.draw()
     mywin.callOnFlip(port.write, bytes(bytearray([10]))) if WithTriggers == 'Yes' else None
-    mywin.flip()
+    # 11122026 LF start change20 R2-Clock
+    # mywin.flip()
+    tic = mywin.flip()
+    # 11122026 LF end change20 R2-Clock
 
     if len(event.getKeys(keyList='q'))>0 or len(event.getKeys(keyList='num_9'))>0:
         quitnow = True
