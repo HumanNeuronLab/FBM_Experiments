@@ -16,4 +16,5 @@ experiments/**/*.spec
 .vscode/
 __pycache__/
 experiments/**/Results/*.tsv
-git_commands.txtThumbs.db
+git_commands.txt
+Thumbs.db
