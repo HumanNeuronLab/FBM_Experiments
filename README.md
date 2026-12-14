@@ -56,16 +56,23 @@ This can vary by center, as equipment and clinical recordings can vary. In our c
 To replace the German auditory stimulus `06_CHAT.wav`, create a new `.wav` file and save it using the **exact same filename** inside the corresponding language folder.
  
  
-## 5. Picture Naming Stimuli (not included)  
+## 5.1 Picture Naming Stimuli (not included)  
  
 - The picture naming task uses the **Snodgrass and Vanderwart (1980)** pictures.  
 - These pictures are copyrighted, so they are **not included** in this toolbox.  
-- You can find them here, as long as you have access to the copyrighted material: _insert link_  
+- You can find them here, as long as you have access to the copyrighted material: https://psycnet.apa.org/fulltext/1981-06756-001.pdf  
 - Save them as `.png` files inside `experiments/LanguageMapping/picture_naming/`.  
 - Name each file `<number>_<name>.png`.  
- 
+
 **Example**  
 `100_frog.png`
+
+## 5.2 Natural Sounds for the Auditory Category Localizer (not included)
+
+- The auditory category localizer uses the **165 natural sounds** from Norman-Haignere et al. (2015).
+- These sounds are **not included** in this toolbox.
+- You can download them here: https://mcdermottlab.mit.edu/svnh/Natural-Sound/Stimuli.html
+- Save the `.wav` files inside `experiments/CategoryLocalizer/Audio/AudCatLoc_natsounds165/wav/`.
  
  
 ## 6. Downloads (Windows)
